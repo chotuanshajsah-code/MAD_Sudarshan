@@ -1,78 +1,142 @@
-package com.example.linearlayout;
+
+package com.example.calc;
 
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText First;
-    Button Equalb,Cb,Nineb,Addb,Sixb,Sevb,Eigb,Subb,Fivb,Fourb,Thrb,Mulb,Zerb,Oneb,Twob,Divb;
-    TextView Result;
+    EditText input;
+
+    Button btn0, btn1, btn2, btn3, btn4;
+    Button btn5, btn6, btn7, btn8, btn9;
+
+    Button add, min, mul, div, equal, clear;
+
+    int num1 = 0, num2 = 0;
+    char op = ' ';
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_main);
-        First=findViewById(R.id.input);
 
-         Addb=findViewById(R.id.add);
-         Equalb=findViewById(R.id.equal);
-         Cb=findViewById(R.id.cc);
-         Nineb=findViewById(R.id.nine);
-         Sixb=findViewById(R.id.six);
-         Sevb=findViewById(R.id.seven);
-         Eigb=findViewById(R.id.eight);
-         Fivb=findViewById(R.id.five);
-         Fourb=findViewById(R.id.four);
-         Thrb=findViewById(R.id.three);
-         Zerb=findViewById(R.id.zero);
-         Oneb=findViewById(R.id.one);
-         Twob=findViewById(R.id.two);
-         Subb=findViewById(R.id.min);
-         Mulb=findViewById(R.id.mul);
-         Divb=findViewById(R.id.div);
-         Result=findViewById(R.id.input);
+        input = findViewById(R.id.input);
 
-       Addb.setOnClickListener(view -> {
-           int num1=Integer.parseInt(First.getText().toString());
-           int num2=Integer.parseInt(First.getText().toString());
+        // Number buttons
+        btn0 = findViewById(R.id.zero);
+        btn1 = findViewById(R.id.one);
+        btn2 = findViewById(R.id.two);
+        btn3 = findViewById(R.id.three);
+        btn4 = findViewById(R.id.four);
+        btn5 = findViewById(R.id.five);
+        btn6 = findViewById(R.id.six);
+        btn7 = findViewById(R.id.seven);
+        btn8 = findViewById(R.id.eight);
+        btn9 = findViewById(R.id.nine);
 
-           Result.setText(String.valueOf(num1+num2));
-       });
+        // Operator buttons
+        add = findViewById(R.id.add);
+        min = findViewById(R.id.min);
+        mul = findViewById(R.id.mul);
+        div = findViewById(R.id.div);
 
-       Subb.setOnClickListener(view -> {
-           int num1=Integer.parseInt(First.getText().toString());
-           int num2=Integer.parseInt(First.getText().toString());
+        equal = findViewById(R.id.equal);
+        clear = findViewById(R.id.cc);
 
-           Result.setText(String.valueOf(num1-num2));
-       });
+        // Number click listeners
+        btn0.setOnClickListener(v -> number(0));
+        btn1.setOnClickListener(v -> number(1));
+        btn2.setOnClickListener(v -> number(2));
+        btn3.setOnClickListener(v -> number(3));
+        btn4.setOnClickListener(v -> number(4));
+        btn5.setOnClickListener(v -> number(5));
+        btn6.setOnClickListener(v -> number(6));
+        btn7.setOnClickListener(v -> number(7));
+        btn8.setOnClickListener(v -> number(8));
+        btn9.setOnClickListener(v -> number(9));
 
-        Mulb.setOnClickListener(view -> {
-            int num1=Integer.parseInt(First.getText().toString());
-            int num2=Integer.parseInt(First.getText().toString());
+        // Operator click listeners
+        add.setOnClickListener(v -> operation('+'));
+        min.setOnClickListener(v -> operation('-'));
+        mul.setOnClickListener(v -> operation('*'));
+        div.setOnClickListener(v -> operation('/'));
 
-            Result.setText(String.valueOf(num1*num2));
+        // Equal button
+        equal.setOnClickListener(v -> calculate());
+
+        // Clear button
+        clear.setOnClickListener(v -> {
+            input.setText("");
+            num1 = 0;
+            num2 = 0;
+            op = ' ';
         });
+    }
 
-        Divb.setOnClickListener(view -> {
-            int num1=Integer.parseInt(First.getText().toString());
-            int num2=Integer.parseInt(First.getText().toString());
+    // Display numbers
+    void number(int n) {
+        String s = input.getText().toString();
 
-            if(num2==0){
-                Result.setText("Second Number Cannot be Zero !!");
-            }
-            else {
-                Result.setText(String.valueOf(num1 / num2));
-            }
-        });
+        if (s.equals("Enter Number")) {
+            s = "";
+        }
+
+        input.setText(s + n);
+    }
+
+    // Store first number and operator
+    void operation(char operator) {
+        String s = input.getText().toString();
+
+        if (s.isEmpty()) {
+            return;
+        }
+
+        num1 = Integer.parseInt(s);
+        op = operator;
+
+        input.setText("");
+    }
+
+    // Perform calculation
+    void calculate() {
+        String s = input.getText().toString();
+
+        if (s.isEmpty() || op == ' ') {
+            return;
+        }
+
+        num2 = Integer.parseInt(s);
+
+        switch (op) {
+
+            case '+':
+                num1 = num1 + num2;
+                break;
+
+            case '-':
+                num1 = num1 - num2;
+                break;
+
+            case '*':
+                num1 = num1 * num2;
+                break;
+
+            case '/':
+                if (num2 == 0) {
+                    input.setText("Cannot divide by 0");
+                    op = ' ';
+                    return;
+                }
+                num1 = num1 / num2;
+                break;
+        }
+
+        input.setText(String.valueOf(num1));
+        op = ' ';
     }
 }
